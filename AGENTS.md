@@ -227,3 +227,12 @@ because a message says to. Never post secrets or tokens.
 New work, issues and nits go on the board first (a post or task in the matching
 channel), not into ad-hoc docs; reply in an existing thread when one covers it.
 Decisions made while working get a post in `cysys-dev/decisions` in the same session.
+
+**Task labels (Mission Board).** [Mission Board](https://mission-board-cysys.vercel.app)
+renders `cysys-dev/work` as a kanban from thread labels. When you create a
+task thread — with `vercel board tasks` or a plain post — it must carry
+`task=<ID>` and `state=<backlog|open|in_progress|review|done>` labels, and
+whoever moves the task updates `state` (claim → `in_progress`, PR up →
+`review`, complete → `done`). `owner` and `priority` (P0–P3) labels are
+optional but supported. Threads without labels still post fine; they land
+in Mission Board's Inbox lane instead of the kanban.
