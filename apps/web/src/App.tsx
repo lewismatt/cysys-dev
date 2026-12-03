@@ -5,11 +5,9 @@ import { themes } from "@cysys/themes"
 import { cn } from "@cysys/ui/lib/utils"
 
 import { ModeToggle, ThemeSelect } from "@/components/theme-controls"
-import { Showcase } from "@/components/showcase"
-import { ThemeGallery } from "@/components/theme-gallery"
-import { TokenGrid } from "@/components/token-grid"
-import { Typography } from "@/components/typography"
 import { EldoraOverview } from "@/examples/eldora-overview"
+
+const ComponentsPage = React.lazy(() => import("@/components/components-page"))
 
 const themeCount: number = themes.length
 
@@ -78,7 +76,13 @@ export function App() {
       </header>
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-        {page === "overview" ? <EldoraOverview /> : <ComponentsPage />}
+        {page === "overview" ? (
+          <EldoraOverview />
+        ) : (
+          <React.Suspense fallback={<p role="status">Loading components…</p>}>
+            <ComponentsPage />
+          </React.Suspense>
+        )}
       </main>
 
       <footer className="border-t py-6 text-center text-xs text-muted-foreground">
@@ -87,63 +91,5 @@ export function App() {
         mode
       </footer>
     </div>
-  )
-}
-
-function ComponentsPage() {
-  return (
-    <div className="flex flex-col gap-12">
-      <Section
-        title="Components"
-        description="shadcn/ui components from @cysys/ui, rendered with the active theme."
-      >
-        <Showcase />
-      </Section>
-      <Section
-        title="Tokens"
-        description="Semantic color tokens defined by the active theme."
-      >
-        <TokenGrid />
-      </Section>
-      <Section title="Typography">
-        <Typography />
-      </Section>
-      <Section
-        title="All themes"
-        description={
-          <>
-            Each preview is scoped with its own{" "}
-            <code className="font-mono text-xs">data-theme</code> attribute, so
-            themes can coexist on one page.
-          </>
-        }
-      >
-        <ThemeGallery />
-      </Section>
-    </div>
-  )
-}
-
-function Section({
-  title,
-  description,
-  children,
-}: {
-  title: string
-  description?: React.ReactNode
-  children: React.ReactNode
-}) {
-  return (
-    <section className="flex flex-col gap-4">
-      <div>
-        <h2 className="font-heading text-lg font-medium tracking-tight">
-          {title}
-        </h2>
-        {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
-        )}
-      </div>
-      {children}
-    </section>
   )
 }

@@ -1,4 +1,4 @@
-import { Bar, BarChart, Cell, Line, LineChart, XAxis, YAxis } from "recharts"
+import { lazy, Suspense } from "react"
 
 import {
   Card,
@@ -8,24 +8,21 @@ import {
   CardHeader,
   CardTitle,
 } from "@cysys/ui/components/card"
-import {
-  ChartContainer,
-  ChartTooltip,
-  ChartTooltipContent,
-  type ChartConfig,
-} from "@cysys/ui/components/chart"
 import { Progress } from "@cysys/ui/components/progress"
 
 import { BandLabel, RatingPill } from "./band"
-import { bandOf, guns, last24, nextWindow, now, waterByDay } from "./data"
+import { bandOf, guns, nextWindow, now, waterByDay } from "./data"
 
-const wetBulbConfig = {
-  wetBulb: { label: "Wet-bulb °F", color: "var(--muted-foreground)" },
-} satisfies ChartConfig
-
-const waterConfig = {
-  gallons: { label: "Million gal", color: "var(--muted-foreground)" },
-} satisfies ChartConfig
+const WetBulbSparkline = lazy(() =>
+  import("./stat-charts").then((charts) => ({
+    default: charts.WetBulbSparkline,
+  }))
+)
+const WeeklyWaterChart = lazy(() =>
+  import("./stat-charts").then((charts) => ({
+    default: charts.WeeklyWaterChart,
+  }))
+)
 
 export function WetBulbNow() {
   return (
@@ -42,28 +39,9 @@ export function WetBulbNow() {
         </CardAction>
       </CardHeader>
       <CardContent className="pb-0">
-        <ChartContainer
-          config={wetBulbConfig}
-          className="aspect-auto h-14 w-full font-mono"
-        >
-          <LineChart
-            data={last24}
-            margin={{ top: 4, bottom: 4, left: 0, right: 0 }}
-          >
-            <YAxis hide domain={["dataMin - 1", "dataMax + 1"]} />
-            <ChartTooltip
-              cursor={false}
-              content={<ChartTooltipContent hideLabel />}
-            />
-            <Line
-              dataKey="wetBulb"
-              type="monotone"
-              stroke="var(--color-wetBulb)"
-              strokeWidth={2}
-              dot={false}
-            />
-          </LineChart>
-        </ChartContainer>
+        <Suspense fallback={<div className="h-14" aria-hidden />}>
+          <WetBulbSparkline />
+        </Suspense>
       </CardContent>
       <div className="mt-auto px-4 font-mono text-xs text-muted-foreground">
         Last 24 hours · NWS Boulder hourly
@@ -130,31 +108,9 @@ export function WaterThisWeek() {
         </CardAction>
       </CardHeader>
       <CardContent className="pb-0">
-        <ChartContainer
-          config={waterConfig}
-          className="aspect-auto h-14 w-full font-mono"
-        >
-          <BarChart
-            data={waterByDay}
-            margin={{ top: 4, bottom: 0, left: 0, right: 0 }}
-          >
-            <XAxis dataKey="day" hide />
-            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-            <Bar dataKey="gallons" radius={3}>
-              {waterByDay.map((_, i) => (
-                <Cell
-                  key={i}
-                  fill={
-                    i === waterByDay.length - 1
-                      ? "var(--primary)"
-                      : "var(--muted-foreground)"
-                  }
-                  fillOpacity={i === waterByDay.length - 1 ? 1 : 0.35}
-                />
-              ))}
-            </Bar>
-          </BarChart>
-        </ChartContainer>
+        <Suspense fallback={<div className="h-14" aria-hidden />}>
+          <WeeklyWaterChart />
+        </Suspense>
       </CardContent>
       <div className="mt-auto px-4 font-mono text-xs text-muted-foreground">
         Mon – Sun · all pump houses
