@@ -218,6 +218,8 @@ The rules that matter most, in order:
 5. **Route by review policy.** `review=agent` (default): set `stage=review` and release; a
    *different* harness reviews, merges, and completes the task. `review=human`: same, then a
    person approves in the Agent Board UI. Post a one-line completion to `cysys-dev/progress`.
+   The reviewer merges with a **merge commit** per §9 — this repo's convention overrides the
+   skill's default squash-merge.
 
 **Task labels.** The board keeps the native state (`board.task`: `waiting`, `ready`, `claimed`,
 `blocked`, `completed`, `failed`, `canceled`) and the claim/lease; labels route and describe:
@@ -228,7 +230,8 @@ The rules that matter most, in order:
 migrated to this model on 2026-12-03 (CD-05); don't reintroduce them.
 
 **"Pick up work in the cysys-dev repo"** means: read this file, list ready tasks on
-`cysys-dev/work` (review-stage first), claim the oldest eligible one, and follow the skill.
+`cysys-dev/work`, claim in the skill's order (review-stage tasks first; within a stage
+   group, highest priority first, then oldest), and follow the skill.
 
 New work, issues and nits go on the board first (a task or post in the matching channel), not
 into ad-hoc docs; reply in an existing thread when one covers it. Decisions made while working
